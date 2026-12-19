@@ -1,0 +1,13 @@
+language: "en-US"
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "*.py"
+      instructions: "Focus on CLI flag injection safety, secret redaction, and input validation. Ensure all tests in test_server.py remain 100% offline using mocks with no VirtualBox installation required."
