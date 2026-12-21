@@ -236,6 +236,14 @@ def _validate_port(port: Optional[int], field_name: str) -> int:
     return _validate_int_range(port, field_name, 1, 65535)
 
 
+def _is_secret_flag(flag: str) -> bool:
+    """Return True for CLI flags carrying passwords or password files."""
+    return (
+        flag in ("--password", "--password-file", "--passwordfile")
+        or (flag.startswith("--") and flag.endswith("-password"))
+    )
+
+
 def _redact_cmd(cmd: list[str]) -> str:
     """Format a command line with any password or password-file values masked."""
     redacted: list[str] = []
@@ -245,13 +253,12 @@ def _redact_cmd(cmd: list[str]) -> str:
             redacted.append("***")
             mask_next = False
             continue
-        if token in ("--password", "--password-file"):
+        if _is_secret_flag(token):
             redacted.append(token)
             mask_next = True
-        elif token.startswith("--password="):
-            redacted.append("--password=***")
-        elif token.startswith("--password-file="):
-            redacted.append("--password-file=***")
+        elif "=" in token and _is_secret_flag(token.split("=", 1)[0]):
+            flag = token.split("=", 1)[0]
+            redacted.append(f"{flag}=***")
         else:
             redacted.append(token)
     return " ".join(redacted)
@@ -267,9 +274,9 @@ def _extract_secrets(args: list[str]) -> list[str]:
                 secrets.append(token)
             capture_next = False
             continue
-        if token == "--password":
+        if _is_secret_flag(token):
             capture_next = True
-        elif token.startswith("--password="):
+        elif "=" in token and _is_secret_flag(token.split("=", 1)[0]):
             val = token.split("=", 1)[1]
             if val:
                 secrets.append(val)
@@ -277,8 +284,8 @@ def _extract_secrets(args: list[str]) -> list[str]:
 
 
 def _scrub_secrets(text: str, secrets: list[str]) -> str:
-    """Scrub secret strings from subprocess output or error text."""
-    for secret in secrets:
+    """Scrub secret strings from subprocess output or error text (longest-first)."""
+    for secret in sorted({s for s in secrets if s}, key=len, reverse=True):
         text = text.replace(secret, "***")
     return text
 

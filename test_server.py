@@ -2197,5 +2197,37 @@ class TestVirtualBoxMCP(unittest.TestCase):
         self.assertEqual([str(r.uri) for r in resources], ["vbox://vms"])
 
 
+
+    def test_redact_and_extract_passwordfile_and_prefixed_password_flags(self):
+        cmd = [
+            "VBoxManage",
+            "guestcontrol",
+            "vm1",
+            "--passwordfile",
+            "/tmp/pw.txt",
+            "--passwordfile=/tmp/pw2.txt",
+            "--user-password",
+            "userSec1",
+            "--admin-password=adminSec2",
+        ]
+        redacted = server._redact_cmd(cmd)
+        for secret in ("/tmp/pw.txt", "/tmp/pw2.txt", "userSec1", "adminSec2"):
+            self.assertNotIn(secret, redacted)
+        self.assertIn("--passwordfile ***", redacted)
+        self.assertIn("--passwordfile=***", redacted)
+        self.assertIn("--user-password ***", redacted)
+        self.assertIn("--admin-password=***", redacted)
+
+        extracted = server._extract_secrets(cmd)
+        self.assertEqual(extracted, ["/tmp/pw.txt", "/tmp/pw2.txt", "userSec1", "adminSec2"])
+
+    def test_scrub_secrets_longest_first_prevents_partial_leak(self):
+        scrubbed = server._scrub_secrets(
+            "failed with abcdef and abc",
+            ["abc", "abcdef", "abc"],
+        )
+        self.assertEqual(scrubbed, "failed with *** and ***")
+        self.assertNotIn("def", scrubbed)
+
 if __name__ == "__main__":
     unittest.main()
