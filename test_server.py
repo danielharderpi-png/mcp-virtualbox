@@ -161,12 +161,12 @@ class TestVirtualBoxMCP(unittest.TestCase):
         self.assertEqual(server._validate_identifier("  Ubuntu-Dev  ", "vm_name"), "Ubuntu-Dev")
         self.assertEqual(server._validate_identifier("Ubuntu Dev", "vm_name"), "Ubuntu Dev")
 
-def test_validate_path_arg_rejects_control_characters(self) -> None:
-    for bad in ("/isos/net\x00.iso", "/isos/net\r.iso", "/isos/net\n.iso", "/isos/net\x1b.iso", "/isos/net\x7f.iso"):
-        with self.assertRaises(ValueError):
-            server._validate_path_arg(bad, "iso_path")
-    self.assertEqual(server._validate_path_arg("  /isos/my file.iso  ", "iso_path"), "/isos/my file.iso")
-    self.assertEqual(server._validate_path_arg("/isos/café.iso", "iso_path"), "/isos/café.iso")
+    def test_validate_path_arg_rejects_control_characters(self) -> None:
+        for bad in ("/isos/net\x00.iso", "/isos/net\r.iso", "/isos/net\n.iso", "/isos/net\x1b.iso", "/isos/net\x7f.iso"):
+            with self.assertRaises(ValueError):
+                server._validate_path_arg(bad, "iso_path")
+        self.assertEqual(server._validate_path_arg("  /isos/my file.iso  ", "iso_path"), "/isos/my file.iso")
+        self.assertEqual(server._validate_path_arg("/isos/café.iso", "iso_path"), "/isos/café.iso")
         
 
     # --- Tool Tests ---
