@@ -1,0 +1,33 @@
+{
+  "name": "mcp-virtualbox",
+  "version": "2.0.0",
+  "description": "Model Context Protocol (MCP) server for Oracle VirtualBox management via VBoxManage: VM lifecycle, snapshots, isolated lab networking, PCAP capture, forensics, and guest execution.",
+  "mcpServers": {
+    "virtualbox-manager": {
+      "command": "python",
+      "args": ["${extensionPath}/server.py"],
+      "cwd": "${extensionPath}"
+    }
+  },
+  "contextFileName": "GEMINI.md",
+  "settings": [
+    {
+      "name": "VBoxManage Path",
+      "description": "Optional explicit path to the VBoxManage executable (leave blank for auto-detection).",
+      "envVar": "VBOXMANAGE_PATH",
+      "sensitive": false
+    },
+    {
+      "name": "Guest Username",
+      "description": "Optional default guest OS username for guestcontrol tools.",
+      "envVar": "VBOX_GUEST_USER",
+      "sensitive": false
+    },
+    {
+      "name": "Guest Password",
+      "description": "Optional default guest OS password for guestcontrol tools (stored securely).",
+      "envVar": "VBOX_GUEST_PASSWORD",
+      "sensitive": true
+    }
+  ]
+}

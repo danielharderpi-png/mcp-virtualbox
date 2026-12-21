@@ -68,6 +68,17 @@ Add the server to your MCP client configuration (Claude Desktop, Cline, Cursor, 
 
 *(Windows example command: `C:\\path\\to\\mcp-virtualbox\\venv\\Scripts\\python.exe`)*
 
+### Gemini CLI Extension
+
+Install `mcp-virtualbox` directly as a [Gemini CLI](https://geminicli.com/extensions/browse/) extension (requires Python 3.10+ with `fastmcp` installed and Oracle VirtualBox):
+
+```bash
+pip install fastmcp
+gemini extensions install https://github.com/danielharderpi-png/mcp-virtualbox
+```
+
+During installation, Gemini CLI will prompt for optional `VBOXMANAGE_PATH`, `VBOX_GUEST_USER`, and `VBOX_GUEST_PASSWORD` settings (with passwords stored securely via the extension keychain).
+
 ### Environment Variables
 
 | Variable | Default | Purpose |
