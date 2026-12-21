@@ -201,7 +201,7 @@ def _validate_identifier(value: str, field_name: str) -> str:
         raise ValueError(f"{field_name} cannot be empty.")
     if cleaned.startswith("-"):
         raise ValueError(f"{field_name} cannot start with '-' (invalid identifier).")
-    if any(ord(ch) < 32 for ch in cleaned):
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
         raise ValueError(f"{field_name} contains invalid control characters.")
     return cleaned
 
@@ -215,7 +215,7 @@ def _validate_path_arg(value: str, field_name: str) -> str:
         raise ValueError(f"{field_name} cannot be empty.")
     if cleaned.startswith("-"):
         raise ValueError(f"{field_name} cannot start with '-'.")
-    if any(ch in cleaned for ch in ("\x00", "\r", "\n")):
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
         raise ValueError(f"{field_name} contains invalid control characters.")
     return cleaned
 
